@@ -78,6 +78,15 @@ if errorlevel 1 (
 )
 
 :push_changes
+echo Syncing with the latest GitHub main branch...
+git pull --rebase origin main
+if errorlevel 1 (
+  if exist ".git\rebase-merge" git rebase --abort
+  if exist ".git\rebase-apply" git rebase --abort
+  echo Could not sync automatically. No push was made and the remote was not changed.
+  goto failed
+)
+
 git push -u origin HEAD
 if errorlevel 1 (
   echo Push failed. Check GitHub access and make sure the remote repository is empty on first upload.
