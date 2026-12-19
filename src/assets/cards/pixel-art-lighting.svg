@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="pixel-art-lighting">
+  <defs>
+    <linearGradient id="g-pixel-art-lighting" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#171326"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <pattern id="p-pixel-art-lighting" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#g-pixel-art-lighting)"/>
+  <rect width="640" height="360" fill="url(#p-pixel-art-lighting)"/>
+  <circle cx="520" cy="70" r="120" fill="#fbbf24" opacity="0.12"/>
+  <circle cx="110" cy="300" r="110" fill="#f59e0b" opacity="0.12"/>
+  
+        <rect x="256" y="72" width="128" height="128" rx="28" fill="#fbbf24"/>
+        <rect x="280" y="96" width="36" height="36" rx="6" fill="#fef3c7"/>
+        <rect x="280" y="200" width="80" height="44" fill="#fef3c7" opacity="0.8"/>
+        <rect x="292" y="244" width="56" height="24" fill="#f59e0b"/>
+        <rect x="196" y="128" width="32" height="16" fill="#f59e0b"/>
+        <rect x="412" y="128" width="32" height="16" fill="#f59e0b"/>
+        <rect x="312" y="28" width="16" height="26" fill="#f59e0b"/>
+        <rect x="216" y="60" width="22" height="22" fill="#fef3c7"/>
+        <rect x="402" y="60" width="22" height="22" fill="#fef3c7"/>
+      
+  <rect x="20" y="20" width="10" height="10" fill="#fef3c7" opacity="0.45"/>
+  <rect x="610" y="330" width="10" height="10" fill="#fbbf24" opacity="0.55"/>
+</svg>

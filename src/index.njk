@@ -1,0 +1,255 @@
+---
+layout: layouts/base.njk
+title: Viana Industries
+---
+{% set catalogItems = collections.catalogItems %}
+{% set recentApps = catalogItems | byCategory("apps") | slice(0, 6) %}
+{% set recentProjects = catalogItems | byCategory("projects") | slice(0, 8) %}
+{% set recentLessons = catalogItems | byCategory("lessons") | slice(0, 4) %}
+{% set recentDevlogs = catalogItems | byCategory("devlogs") | slice(0, 6) %}
+
+<div class="page-shell">
+  <div class="bento-layout">
+    <!-- Left Column (1/4 width on desktop): Persistent Sticky Sidebar -->
+    <aside class="bento-sidebar" aria-label="Main navigation">
+      <div class="card menu-card">
+        <p class="menu-label">Menu</p>
+        <nav aria-label="Site sections">
+          <ul class="menu-list">
+            {% for item in site.menu %}
+              <li>
+                <button
+                  type="button"
+                  class="menu-btn{% if item.id == 'home' %} is-active{% endif %}"
+                  data-nav="{{ item.id }}"
+                  {% if item.id == 'home' %}aria-current="page"{% endif %}
+                >
+                  <span class="menu-btn-content">
+                    {% if item.id == "home" %}
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+                    {% elif item.id == "projects" %}
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v6H4V5Zm10 0h6v6h-6V5ZM4 13h6v6H4v-6Zm10 0h6v6h-6v-6Z"/></svg>
+                    {% elif item.id == "lessons" %}
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5Zm16 0A2.5 2.5 0 0 0 17.5 3H13v17h4.5a2.5 2.5 0 0 1 2.5 2V5.5Z"/></svg>
+                    {% elif item.id == "devlogs" %}
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4V4Zm0 6h10v3H4v-3Zm0 6h16v3H4v-3Z"/></svg>
+                    {% elif item.id == "apps" %}
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 4v6h8V7H8Zm3 8h2v2h-2v-2Z"/></svg>
+                    {% endif %}
+                    <span>{{ item.label }}</span>
+                  </span>
+                </button>
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>
+
+        <div class="menu-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Shipping experiments</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Column (3/4 width on desktop): Dynamic Content Area -->
+    <main class="bento-main" id="content-area">
+      <!-- 1. Home View (default) -->
+      <section class="view is-active" id="view-home" data-view="home" aria-label="Home">
+        <!-- Welcome Card -->
+        <div class="card welcome-card">
+          <div class="welcome-copy">
+            <h1>{{ site.title }}</h1>
+            <p class="welcome-intro">{{ site.intro }}</p>
+
+            <div class="social-row" role="group" aria-label="Social links">
+              <a class="social-btn" href="https://github.com/" target="_blank" rel="noopener noreferrer">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.56 9.56 0 0 1 12 6.84c.85 0 1.7.11 2.5.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+                <span>GitHub</span>
+              </a>
+              <a class="social-btn" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z"/></svg>
+                <span>TikTok</span>
+              </a>
+              <a class="social-btn" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2Zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6Zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+                <span>Instagram</span>
+              </a>
+              <a class="social-btn" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.58 7.19a2.51 2.51 0 0 0-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42a2.51 2.51 0 0 0-1.77 1.77A26.3 26.3 0 0 0 2 12a26.3 26.3 0 0 0 .42 4.81 2.51 2.51 0 0 0 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42a2.51 2.51 0 0 0 1.77-1.77A26.3 26.3 0 0 0 22 12a26.3 26.3 0 0 0-.42-4.81ZM10 15.02V8.98L15.2 12 10 15.02Z"/></svg>
+                <span>YouTube</span>
+              </a>
+              <button type="button" class="social-btn social-btn-shop" id="open-shop-modal">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7V6a6 6 0 1 1 12 0v1h3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7h3Zm2 0h8V6a4 4 0 0 0-8 0v1Zm-3 2v11h14V9H5Z"/></svg>
+                <span>Shop</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="avatar-stage" aria-label="Interactive levitating 3D Viana logo. Click and drag to rotate.">
+            <div class="avatar-levitate">
+              <div class="logo-3d-viewport" id="logo-3d-viewport">
+                <div class="logo-3d-object" id="logo-3d-object"></div>
+              </div>
+            </div>
+            <div class="avatar-shadow" aria-hidden="true"></div>
+            <span class="avatar-hint">Drag to rotate</span>
+          </div>
+        </div>
+
+        <!-- Apps Gallery Card (first) -->
+        <section class="card gallery-section" aria-labelledby="apps-title">
+          <div class="section-header">
+            <div>
+              <h2 id="apps-title">Apps</h2>
+              <p class="section-sub">{{ catalog.categories.apps.subtitle }}</p>
+            </div>
+            <button type="button" class="view-all-btn" data-nav="apps">View all &rarr;</button>
+          </div>
+          <div class="card-grid">
+            {% for item in recentApps %}
+              <button type="button" class="item-card" data-item-id="{{ item.id }}">
+                <div class="item-thumb">
+                  <img src="{{ item.image }}" alt="{{ item.title }}" loading="lazy">
+                </div>
+                <div class="item-body">
+                  <h3 class="item-title">{{ item.title }}</h3>
+                  <time class="item-date" datetime="{{ item.date }}">{{ item.date | readableDate }}</time>
+                </div>
+              </button>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- Recent Projects Gallery Card (8 items, 3-column grid on desktop) -->
+        <section class="card gallery-section" aria-labelledby="recent-projects-title">
+          <div class="section-header">
+            <div>
+              <h2 id="recent-projects-title">Recent Projects</h2>
+              <p class="section-sub">Latest builds from the studio workbench</p>
+            </div>
+            <button type="button" class="view-all-btn" data-nav="projects">View all &rarr;</button>
+          </div>
+          <div class="card-grid">
+            {% for item in recentProjects %}
+              <button type="button" class="item-card" data-item-id="{{ item.id }}">
+                <div class="item-thumb">
+                  <img src="{{ item.image }}" alt="{{ item.title }}" loading="lazy">
+                </div>
+                <div class="item-body">
+                  <h3 class="item-title">{{ item.title }}</h3>
+                  <time class="item-date" datetime="{{ item.date }}">{{ item.date | readableDate }}</time>
+                </div>
+              </button>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- Latest Lessons Gallery Card (4 items, 3-column grid on desktop) -->
+        <section class="card gallery-section" aria-labelledby="latest-lessons-title">
+          <div class="section-header">
+            <div>
+              <h2 id="latest-lessons-title">Latest Lessons</h2>
+              <p class="section-sub">Fresh tutorials &amp; technical breakdowns</p>
+            </div>
+            <button type="button" class="view-all-btn" data-nav="lessons">View all &rarr;</button>
+          </div>
+          <div class="card-grid">
+            {% for item in recentLessons %}
+              <button type="button" class="item-card" data-item-id="{{ item.id }}">
+                <div class="item-thumb">
+                  <img src="{{ item.image }}" alt="{{ item.title }}" loading="lazy">
+                </div>
+                <div class="item-body">
+                  <h3 class="item-title">{{ item.title }}</h3>
+                  <time class="item-date" datetime="{{ item.date }}">{{ item.date | readableDate }}</time>
+                </div>
+              </button>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- Dev Logs Gallery Card (last) -->
+        <section class="card gallery-section" aria-labelledby="devlogs-title">
+          <div class="section-header">
+            <div>
+              <h2 id="devlogs-title">Dev Logs</h2>
+              <p class="section-sub">{{ catalog.categories.devlogs.subtitle }}</p>
+            </div>
+            <button type="button" class="view-all-btn" data-nav="devlogs">View all &rarr;</button>
+          </div>
+          <div class="card-grid">
+            {% for item in recentDevlogs %}
+              <button type="button" class="item-card" data-item-id="{{ item.id }}">
+                <div class="item-thumb">
+                  <img src="{{ item.image }}" alt="{{ item.title }}" loading="lazy">
+                </div>
+                <div class="item-body">
+                  <h3 class="item-title">{{ item.title }}</h3>
+                  <time class="item-date" datetime="{{ item.date }}">{{ item.date | readableDate }}</time>
+                </div>
+              </button>
+            {% endfor %}
+          </div>
+        </section>
+      </section>
+
+      <!-- 2. Directory View (swapped in via JS) -->
+      <section class="view" id="view-directory" data-view="directory" hidden aria-live="polite">
+        <div class="card directory-header">
+          <button type="button" class="back-btn" id="directory-back-home">&larr; Back to home</button>
+          <div class="directory-heading-row">
+            <div>
+              <h1 id="directory-title">All Projects</h1>
+              <p class="section-sub" id="directory-subtitle"></p>
+            </div>
+            <span class="count-pill" id="directory-count">0 items</span>
+          </div>
+        </div>
+        <div class="card-grid" id="directory-grid"></div>
+      </section>
+
+      <!-- 3. Detail View (swapped in via JS) -->
+      <section class="view" id="view-detail" data-view="detail" hidden aria-live="polite">
+        <article class="card detail-card">
+          <div class="detail-topbar">
+            <button type="button" class="back-btn" id="detail-back-btn">&larr; Back</button>
+            <span class="category-pill" id="detail-category"></span>
+          </div>
+          <div class="detail-hero">
+            <img id="detail-image" src="" alt="">
+          </div>
+          <h1 id="detail-title"></h1>
+          <time class="detail-date" id="detail-date"></time>
+          <a class="launch-app-btn" id="detail-launch-app" href="#" target="_blank" rel="noopener noreferrer" hidden>Launch app <span aria-hidden="true">↗</span></a>
+          <div class="detail-description" id="detail-description"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <p>{{ site.footer }}</p>
+  </footer>
+</div>
+
+<!-- App overlay -->
+<div class="app-overlay" id="app-overlay" role="dialog" aria-modal="true" aria-label="App" hidden>
+  <div class="app-window">
+    <div class="app-window-bar">
+      <span id="app-overlay-title">App</span>
+      <button type="button" class="app-close-btn" id="close-app-overlay" aria-label="Close app">Close <span aria-hidden="true">×</span></button>
+    </div>
+    <iframe id="app-frame" title="App" src="about:blank" allow="fullscreen"></iframe>
+  </div>
+</div>
+
+<!-- Shop "Coming Soon" Modal -->
+<div class="modal-backdrop" id="shop-modal" role="dialog" aria-modal="true" aria-labelledby="shop-modal-title" hidden>
+  <div class="modal-card">
+    <div class="modal-icon" aria-hidden="true">🛍️</div>
+    <h2 id="shop-modal-title">Shop — Coming Soon</h2>
+    <p>Pixel merch, desk mats, shader packs, and indie toolkits are currently cooking in the workshop. Check back soon!</p>
+    <button type="button" class="modal-close-btn" id="close-shop-modal">Got it</button>
+  </div>
+</div>

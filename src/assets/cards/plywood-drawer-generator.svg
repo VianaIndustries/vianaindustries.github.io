@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480">
+ <defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#ebd8b8"/><stop offset="1" stop-color="#ba8b5a"/></linearGradient></defs>
+ <rect width="1200" height="480" rx="28" fill="#f2eadc"/>
+ <g transform="translate(270 68)">
+  <path d="M70 45h520v270H70z" fill="url(#g)" stroke="#67482e" stroke-width="12"/>
+  <path d="M70 45 150 0h520l-80 45m0 0v270l80-45V0M70 315l80-45h520" fill="#d5b48b" stroke="#67482e" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M172 99h322v64H172zm0 90h322v64H172z" fill="#4d6680" stroke="#67482e" stroke-width="8"/>
+  <path d="M198 115v32m44-32v32m44-32v32m44-32v32m44-32v32m44-32v32m44-32v32M198 205v32m44-32v32m44-32v32m44-32v32m44-32v32m44-32v32m44-32v32" stroke="#d6e0e8" stroke-width="6"/>
+ </g>
+ <text x="600" y="430" text-anchor="middle" fill="#4e3929" font-family="system-ui,sans-serif" font-size="32" font-weight="800" letter-spacing="5">PLYWOOD DRAWER GENERATOR</text>
+</svg>

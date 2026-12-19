@@ -1,0 +1,19 @@
+{
+  "name": "eleventy-test-site",
+  "version": "1.0.0",
+  "description": "A simple test website built with Eleventy (11ty).",
+  "type": "module",
+  "scripts": {
+    "build": "eleventy",
+    "start": "eleventy --serve"
+  },
+  "keywords": [
+    "eleventy",
+    "11ty",
+    "static-site"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8"
+  }
+}

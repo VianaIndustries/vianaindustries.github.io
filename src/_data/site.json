@@ -1,0 +1,20 @@
+{
+  "name": "Viana Industries",
+  "title": "Welcome to Viana Industries",
+  "intro": "I build hands-on projects and experiment with new ideas. I share practical lessons and notes along the way.",
+  "footer": "© 2026 Viana Industries — Built with pixels, code & curiosity.",
+  "menu": [
+    { "id": "home", "label": "Home" },
+    { "id": "projects", "label": "Projects" },
+    { "id": "lessons", "label": "Lessons" },
+    { "id": "devlogs", "label": "Dev logs" },
+    { "id": "apps", "label": "Apps" }
+  ],
+  "socials": [
+    { "id": "github", "label": "GitHub", "href": "https://github.com/" },
+    { "id": "tiktok", "label": "TikTok", "href": "https://www.tiktok.com/" },
+    { "id": "instagram", "label": "Instagram", "href": "https://www.instagram.com/" },
+    { "id": "youtube", "label": "YouTube", "href": "https://www.youtube.com/" },
+    { "id": "shop", "label": "Shop", "action": "modal" }
+  ]
+}

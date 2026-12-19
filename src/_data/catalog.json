@@ -1,0 +1,24 @@
+{
+  "categories": {
+    "projects": {
+      "label": "Projects",
+      "directoryTitle": "All Projects",
+      "subtitle": "Experiments, tools, shaders, and interactive worlds crafted at Viana Industries."
+    },
+    "lessons": {
+      "label": "Lessons",
+      "directoryTitle": "All Lessons",
+      "subtitle": "Step-by-step guides covering pixel art, front-end layout craft, and creative coding."
+    },
+    "devlogs": {
+      "label": "Dev logs",
+      "directoryTitle": "Dev Logs",
+      "subtitle": "Behind-the-scenes build notes, benchmarks, and lessons learned while shipping."
+    },
+    "apps": {
+      "label": "Apps",
+      "directoryTitle": "Apps",
+      "subtitle": "Focused single-purpose web utilities designed to stay fast and distraction-free."
+    }
+  }
+}

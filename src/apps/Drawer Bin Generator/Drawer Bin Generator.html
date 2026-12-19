@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drawer Bin Generator</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fffdf9;--ink:#26221c;--mute:#7a7266;--line:#ddd5c8;--acc:#b5532b;--acc-ink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1916;--card:#25221e;--ink:#f0ebe3;--mute:#9b9386;--line:#3a352e;--acc:#e07a4d;--acc-ink:#1b1916}}
+:root[data-theme="dark"]{--bg:#1b1916;--card:#25221e;--ink:#f0ebe3;--mute:#9b9386;--line:#3a352e;--acc:#e07a4d;--acc-ink:#1b1916}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:20px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;font:600 .78rem/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 0 6px}
+label:first-child{margin-top:0}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:1rem system-ui,sans-serif}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font:600 .95rem system-ui,sans-serif;background:var(--acc);color:var(--acc-ink);width:100%;margin-top:16px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);margin-top:8px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;font:.9rem system-ui,sans-serif;color:var(--mute);margin-bottom:10px}
+.stats b{color:var(--ink)}
+svg{width:100%;height:auto;display:block}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:.9rem system-ui,sans-serif;margin-top:6px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+textarea{width:100%;height:170px;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+h2{font-size:1.1rem;margin:20px 0 6px}
+button.dl{width:auto;margin:0;padding:6px 10px;font-size:.85rem;white-space:nowrap}
+button.all{width:auto;margin:8px 0 0}
+.phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+button.x{width:auto;margin:0;padding:2px 10px;font-size:1.3rem;line-height:1.2;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.grid.solo{grid-template-columns:1fr}
+.fitwin{position:fixed;z-index:30;top:max(180px,calc(env(safe-area-inset-top,0px) + 80px));left:max(332px,calc(50% - 168px));width:min(560px,calc(100vw - 348px));max-height:calc(100vh - 220px);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+@media(max-width:760px){.fitwin{left:16px;right:16px;width:auto;top:max(90px,calc(env(safe-area-inset-top,0px) + 70px));max-height:calc(100vh - 140px)}}
+.err{color:#c0392b;font:.9rem system-ui,sans-serif}
+</style>
+</head>
+<body>
+<main>
+<h1>Drawer Bin Generator</h1>
+<p class="sub">Enter your drawer size and get a bin layout that fits, with dimensions and printable OpenSCAD code.</p>
+<div class="grid">
+<div class="card">
+<label>Units</label>
+<select id="unit"><option value="mm">Millimetres</option><option value="in">Inches</option></select>
+<label>Drawer width · depth · height</label>
+<div class="row"><input id="W" type="number" step="any" value="400"><input id="D" type="number" step="any" value="300"><input id="H" type="number" step="any" value="60"></div>
+<label>Grid cell size</label>
+<div style="display:flex;gap:8px"><input id="cell" type="number" step="any" value="42"><button class="dl" id="openFit" type="button" title="See the space left for each cell size">Space left</button></div>
+<label>Wall · floor · clearance</label>
+<div class="row"><input id="wall" type="number" step="any" value="1.2"><input id="floor" type="number" step="any" value="1.6"><input id="tol" type="number" step="any" value="0.5"></div>
+<label>Bin mix</label>
+<select id="mix">
+<option value="auto">Auto mix (varied sizes)</option>
+<option value="big">Fewer, larger bins</option>
+<option value="1x1">All 1×1</option>
+<option value="2x2">All 2×2</option>
+<option value="2x1">All 2×1</option>
+<option value="3x1">All 3×1</option>
+<option value="3x2">All 3×2</option>
+<option value="3x3">All 3×3</option>
+<option value="4x1">All 4×1</option>
+<option value="4x2">All 4×2</option>
+<option value="4x4">All 4×4</option>
+<option value="long">Long &amp; narrow mix</option>
+<option value="custom">Custom size…</option>
+</select>
+<div class="row" id="custom" style="display:none;grid-template-columns:1fr 1fr;margin-top:8px"><input id="cw" type="number" min="1" step="1" value="2" title="Cells wide" placeholder="Cells wide"><input id="ch" type="number" min="1" step="1" value="1" title="Cells deep" placeholder="Cells deep"></div>
+<button id="gen">Generate layout</button>
+<button class="ghost" id="shuf">Shuffle</button>
+<button class="ghost" id="reset">Reset to defaults</button>
+</div>
+<div>
+<div class="card">
+<div class="stats" id="stats"></div>
+<div class="scroll"><svg id="svg" viewBox="0 0 400 300"></svg></div>
+<div class="err" id="err"></div>
+</div>
+<div class="card fitwin" id="fitwin" style="display:none" role="dialog" aria-label="Space left by cell size">
+<div class="phead"><h2 style="margin:0">Space left by cell size</h2><button class="x" id="closeFit" aria-label="Close">×</button></div>
+<div class="scroll"><table id="fit"></table></div>
+<p class="sub" style="margin:8px 0 0;font-size:.85rem">Based on your drawer size. Leftover is split evenly around the grid. ★ = least unused space. Tap Use to switch to that cell size.</p>
+</div>
+<div class="card" style="margin-top:16px">
+<h2 style="margin-top:0">Bins to make</h2>
+<button class="all" id="dlall">Download all sizes (.zip)</button>
+<table id="tbl"></table>
+<h2>OpenSCAD code</h2>
+<textarea id="scad" readonly></textarea>
+</div>
+</div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const COLORS=['#d9825b','#6f9bb5','#8cb369','#c9a227','#a67bb0','#5fa8a0','#cf6679'];
+let seed=1;
+function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+function sizesFor(mix){
+ if(mix==='1x1')return[[1,1]];
+ if(mix==='2x2')return[[2,2],[2,1],[1,2],[1,1]];
+ if(mix==='2x1')return[[2,1],[1,1]];
+ if(mix==='big')return[[4,4],[4,3],[3,4],[4,2],[2,4],[3,3],[3,2],[2,3],[2,2],[2,1],[1,2],[1,1]];
+ if(mix==='long')return[[4,1],[1,4],[3,1],[1,3],[2,1],[1,2],[1,1]];
+ if(mix==='custom'){const a=Math.max(1,Math.round(+$('cw').value||1)),b=Math.max(1,Math.round(+$('ch').value||1));return a===b?[[a,b]]:[[a,b],[b,a]]}
+ const m=/^(\d)x(\d)$/.exec(mix);
+ if(m){const a=+m[1],b=+m[2];return a===b?[[a,b]]:[[a,b],[b,a]]}
+ return[[3,2],[2,3],[2,2],[2,1],[1,2],[1,1],[1,1],[3,1],[1,3],[4,1],[4,2],[3,3]];
+}
+function pack(cols,rows,mix){
+ const g=Array.from({length:rows},()=>Array(cols).fill(0));
+ const bins=[];
+ const list=sizesFor(mix);
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  if(g[r][c])continue;
+  let opts=mix==='auto'?list.slice().sort(()=>rnd()-.5):list;
+  let placed=false;
+  for(const[w,h]of opts){
+   if(c+w>cols||r+h>rows)continue;
+   let ok=true;
+   for(let y=r;y<r+h&&ok;y++)for(let x=c;x<c+w;x++)if(g[y][x]){ok=false;break}
+   if(!ok)continue;
+   for(let y=r;y<r+h;y++)for(let x=c;x<c+w;x++)g[y][x]=1;
+   bins.push({c,r,w,h});placed=true;break;
+  }
+  if(!placed){g[r][c]=1;bins.push({c,r,w:1,h:1})}
+ }
+ return bins;
+}
+const f=n=>Math.round(n*100)/100;
+function render(){
+ const W=+$('W').value,D=+$('D').value,H=+$('H').value,cell=+$('cell').value,wall=+$('wall').value,fl=+$('floor').value,tol=+$('tol').value,u=$('unit').value;
+ const err=$('err');err.textContent='';
+ if(!(W>0&&D>0&&H>0&&cell>0)){err.textContent='Please enter positive numbers.';return}
+ $('custom').style.display=$('mix').value==='custom'?'grid':'none';
+ const cols=Math.floor(W/cell),rows=Math.floor(D/cell);
+ if(cols<1||rows<1){err.textContent='The drawer is smaller than one grid cell.';return}
+ const bins=pack(cols,rows,$('mix').value);
+ const gx=(W-cols*cell)/2,gy=(D-rows*cell)/2;
+ const bh=Math.max(H-tol*2,fl+1);
+ let s=`<rect x="0" y="0" width="${W}" height="${D}" rx="${Math.min(W,D)*.012}" fill="none" stroke="var(--mute)" stroke-width="${W*.004}"/>`;
+ const counts={};
+ const fs=cell*.3;
+ bins.forEach(b=>{
+  const k=b.w+'×'+b.h;counts[k]=(counts[k]||0)+1;
+  const idx=(b.w*b.h)%COLORS.length;
+  const x=gx+b.c*cell+tol/2,y=gy+b.r*cell+tol/2,w=b.w*cell-tol,h=b.h*cell-tol;
+  s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${cell*.06}" fill="${COLORS[idx]}" fill-opacity=".85" stroke="var(--ink)" stroke-opacity=".5" stroke-width="${W*.0025}"/>`;
+  s+=`<rect x="${x+wall}" y="${y+wall}" width="${Math.max(w-2*wall,0)}" height="${Math.max(h-2*wall,0)}" rx="${cell*.04}" fill="var(--card)" fill-opacity=".45"/>`;
+  s+=`<text x="${x+w/2}" y="${y+h/2+fs*.35}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="${fs}" fill="var(--ink)">${k}</text>`;
+ });
+ $('svg').setAttribute('viewBox',`${-W*.01} ${-W*.01} ${W*1.02} ${D+W*.02}`);
+ $('svg').innerHTML=s;
+ $('stats').innerHTML=`<span>Grid <b>${cols}×${rows}</b></span><span>Bins <b>${bins.length}</b></span><span>Bin height <b>${f(bh)} ${u}</b></span><span>Spare <b>${f(W-cols*cell)} × ${f(D-rows*cell)} ${u}</b> (centered)</span>`;
+ let t='<tr><th>Size (cells)</th><th>Outer size</th><th>Qty</th><th></th></tr>';
+ let code=`// Drawer bins - units: ${u}\ncell=${cell}; tol=${tol}; wall=${wall}; floor_t=${fl}; h=${f(bh)};\nmodule bin(nx,ny){\n  difference(){\n    cube([nx*cell-tol, ny*cell-tol, h]);\n    translate([wall,wall,floor_t]) cube([nx*cell-tol-2*wall, ny*cell-tol-2*wall, h]);\n  }\n}\n`;
+ Object.keys(counts).sort().forEach(k=>{
+  const[w,h]=k.split('×').map(Number);
+  t+=`<tr><td>${k}</td><td>${f(w*cell-tol)} × ${f(h*cell-tol)} × ${f(bh)} ${u}</td><td>${counts[k]}</td><td><button class="dl" data-k="${k}">Download</button></td></tr>`;
+  code+=`// ${counts[k]} needed\nbin(${w},${h});\n`;
+  if(Object.keys(counts).length>1)code+=`translate([0,${h*cell+10},0]) children(); // arrange as needed\n`;
+ });
+ code=code.replace(/translate\(\[0,[^\n]*children\(\);[^\n]*\n/g,'');
+ $('tbl').innerHTML=t;
+ $('scad').value=code+'// Render each bin separately, then export STL for printing.\n';
+ cur={u,cell,tol,wall,fl,bh,counts};
+ saveSettings();
+ fitTable(W,D,cell,u);
+}
+let cur=null;
+function stl(nx,ny,c){
+ const K=c.u==='in'?25.4:1,X=(nx*c.cell-c.tol)*K,Y=(ny*c.cell-c.tol)*K,h=c.bh*K,w=c.wall*K,zf=c.fl*K;
+ const a0=w,a1=X-w,b0=w,b1=Y-w,T=[];
+ const q=(a,b,c2,d)=>T.push([a,b,c2],[a,c2,d]);
+ q([0,0,0],[0,Y,0],[X,Y,0],[X,0,0]);
+ q([0,0,0],[X,0,0],[X,0,h],[0,0,h]);
+ q([X,Y,0],[0,Y,0],[0,Y,h],[X,Y,h]);
+ q([0,Y,0],[0,0,0],[0,0,h],[0,Y,h]);
+ q([X,0,0],[X,Y,0],[X,Y,h],[X,0,h]);
+ q([0,0,h],[X,0,h],[a1,b0,h],[a0,b0,h]);
+ q([X,0,h],[X,Y,h],[a1,b1,h],[a1,b0,h]);
+ q([X,Y,h],[0,Y,h],[a0,b1,h],[a1,b1,h]);
+ q([0,Y,h],[0,0,h],[a0,b0,h],[a0,b1,h]);
+ q([a1,b0,zf],[a0,b0,zf],[a0,b0,h],[a1,b0,h]);
+ q([a0,b1,zf],[a1,b1,zf],[a1,b1,h],[a0,b1,h]);
+ q([a0,b0,zf],[a0,b1,zf],[a0,b1,h],[a0,b0,h]);
+ q([a1,b1,zf],[a1,b0,zf],[a1,b0,h],[a1,b1,h]);
+ q([a0,b0,zf],[a1,b0,zf],[a1,b1,zf],[a0,b1,zf]);
+ const buf=new ArrayBuffer(84+50*T.length),dv=new DataView(buf);
+ dv.setUint32(80,T.length,true);
+ T.forEach(([p,r,s],i)=>{
+  const u=[r[0]-p[0],r[1]-p[1],r[2]-p[2]],v=[s[0]-p[0],s[1]-p[1],s[2]-p[2]];
+  let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+  const l=Math.hypot(...n)||1;n=n.map(x=>x/l);
+  let o=84+i*50;
+  [n,p,r,s].forEach(pt=>pt.forEach(x=>{dv.setFloat32(o,x,true);o+=4}));
+ });
+ return new Uint8Array(buf);
+}
+function scadFor(nx,ny,c){
+ return `// ${nx}x${ny} drawer bin - units: ${c.u}\ncell=${c.cell}; tol=${c.tol}; wall=${c.wall}; floor_t=${c.fl}; h=${f(c.bh)};\ndifference(){\n  cube([${nx}*cell-tol, ${ny}*cell-tol, h]);\n  translate([wall,wall,floor_t]) cube([${nx}*cell-tol-2*wall, ${ny}*cell-tol-2*wall, h]);\n}\n`;
+}
+function crc32(d){let c=0xFFFFFFFF;for(let i=0;i<d.length;i++){c^=d[i];for(let k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1));}return(c^0xFFFFFFFF)>>>0}
+function zip(files){
+ const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ files.forEach(fl=>{
+  const nm=enc.encode(fl.name),d=fl.data,crc=crc32(d);
+  const lh=new Uint8Array(30+nm.length),lv=new DataView(lh.buffer);
+  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(10,0,true);lv.setUint16(12,33,true);
+  lv.setUint32(14,crc,true);lv.setUint32(18,d.length,true);lv.setUint32(22,d.length,true);lv.setUint16(26,nm.length,true);
+  lh.set(nm,30);parts.push(lh,d);
+  const ch=new Uint8Array(46+nm.length),cv=new DataView(ch.buffer);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(14,33,true);
+  cv.setUint32(16,crc,true);cv.setUint32(20,d.length,true);cv.setUint32(24,d.length,true);cv.setUint16(28,nm.length,true);cv.setUint32(42,off,true);
+  ch.set(nm,46);cd.push(ch);off+=lh.length+d.length;
+ });
+ const cdSize=cd.reduce((s,x)=>s+x.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);
+ ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,cdSize,true);ev.setUint32(16,off,true);
+ return new Blob([...parts,...cd,end],{type:'application/zip'});
+}
+async function save(name,files){
+ const err=$('err');err.textContent='';
+ try{
+  const blob=zip(files),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }catch(e){if(!e||e.code!=='declined')err.textContent='Could not save the file'+(e&&e.message?': '+e.message:'.')}
+}
+function filesFor(k){
+ const[nx,ny]=k.split('×').map(Number),enc=new TextEncoder(),n='bin-'+nx+'x'+ny;
+ return[{name:n+'.stl',data:stl(nx,ny,cur)},{name:n+'.scad',data:enc.encode(scadFor(nx,ny,cur))}];
+}
+$('tbl').addEventListener('click',e=>{
+ const b=e.target.closest('button.dl');if(!b||!cur)return;
+ save('bin-'+b.dataset.k.replace('×','x')+'.zip',filesFor(b.dataset.k));
+});
+$('dlall').onclick=()=>{
+ if(!cur)return;
+ const files=Object.keys(cur.counts).sort().flatMap(filesFor);
+ const txt=Object.keys(cur.counts).sort().map(k=>k+': '+cur.counts[k]+' needed').join('\n')+'\n';
+ files.push({name:'quantities.txt',data:new TextEncoder().encode(txt)});
+ save('drawer-bins.zip',files);
+};
+$('gen').onclick=()=>{seed=Math.floor(Math.random()*1e6)+1;render()};
+$('shuf').onclick=$('gen').onclick;
+$('unit').onchange=()=>{
+ const toIn=$('unit').value==='in',k=toIn?1/25.4:25.4;
+ ['W','D','H','cell','wall','floor','tol'].forEach(id=>{$(id).value=f(+$(id).value*k)});
+ render();
+};
+['W','D','H','cell','wall','floor','tol','mix','cw','ch'].forEach(id=>$(id).addEventListener('change',()=>{seed=seed||1;render()}));
+const IDS=['unit','W','D','H','cell','wall','floor','tol','mix','cw','ch'],KEY='drawer-bin-settings';
+const DEFAULTS={};IDS.forEach(id=>DEFAULTS[id]=$(id).value);
+function saveSettings(){
+ try{const o={};IDS.forEach(id=>o[id]=$(id).value);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+}
+function loadSettings(){
+ try{
+  const o=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(o)IDS.forEach(id=>{if(o[id]!==undefined)$(id).value=o[id]});
+ }catch(e){}
+}
+$('reset').onclick=()=>{
+ IDS.forEach(id=>$(id).value=DEFAULTS[id]);
+ try{localStorage.removeItem(KEY)}catch(e){}
+ render();
+};
+function fitTable(W,D,curCell,u){
+ const base=u==='in'?[0.5,0.75,1,1.25,1.5,2,2.5,3,4]:[20,25,30,35,40,42,45,50,60,75,100];
+ const list=base.includes(curCell)?base:base.concat(curCell).sort((a,b)=>a-b);
+ const rows=list.map(s=>{const c=Math.floor(W/s),r=Math.floor(D/s);return{s,c,r,lw:W-c*s,ld:D-r*s,waste:c&&r?(1-c*r*s*s/(W*D))*100:100}});
+ const ok=rows.filter(x=>x.c&&x.r).map(x=>x.waste),best=ok.length?Math.min(...ok):-1;
+ $('fit').innerHTML='<tr><th>Cell</th><th>Grid</th><th>Left (W × D)</th><th>Unused</th><th></th></tr>'+rows.map(x=>`<tr${x.s===curCell?' style="font-weight:700"':''}><td>${x.s} ${u}</td><td>${x.c}×${x.r}</td><td>${f(x.lw)} × ${f(x.ld)} ${u}</td><td>${f(x.waste)}%${x.waste===best?' ★':''}</td><td>${x.s===curCell?'current':`<button class="dl" data-s="${x.s}">Use</button>`}</td></tr>`).join('');
+}
+$('fit').addEventListener('click',e=>{const b=e.target.closest('button.dl');if(!b)return;$('cell').value=b.dataset.s;render()});
+function setFit(open){$('fitwin').style.display=open?'block':'none'}
+$('openFit').onclick=()=>setFit($('fitwin').style.display==='none');
+$('closeFit').onclick=()=>setFit(false);
+loadSettings();
+render();
+</script>
+</body>
+</html>

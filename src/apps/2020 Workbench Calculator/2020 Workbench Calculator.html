@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2020 Workbench Calculator</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6a65;--bd:#dedcd4;--ac:#c2410c;--ok:#15803d;--wn:#b45309;--pr:#7c8591;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#222220;--tx:#efeee9;--mu:#9a9990;--bd:#383835;--ac:#fb923c;--ok:#4ade80;--wn:#fbbf24;--pr:#9aa3af}}
+:root[data-theme="dark"]{--bg:#171716;--card:#222220;--tx:#efeee9;--mu:#9a9990;--bd:#383835;--ac:#fb923c;--ok:#4ade80;--wn:#fbbf24;--pr:#9aa3af}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:0 0 10px}
+.sub{color:var(--mu);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 3px}
+.f{display:flex;align-items:center;gap:8px}
+input[type=number],select{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.u{color:var(--mu);width:34px;font-size:13px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--tx);font-size:14px}
+.chk input{width:auto}
+.big{font-size:40px;font-weight:700;color:var(--ac);line-height:1.1}
+.row{display:flex;gap:20px;flex-wrap:wrap;margin-top:10px}
+.row div{min-width:90px}.row b{display:block;font-size:20px}.row span{font-size:12px;color:var(--mu)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-weight:500;font-size:12px}
+.note{font-size:13px;margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--bg);border-left:3px solid var(--ok)}
+.note.w{border-color:var(--wn)}
+svg{width:100%;height:auto;display:block}
+.small{font-size:12px;color:var(--mu)}
+</style>
+</head>
+<body>
+<main>
+<h1>2020 Workbench Calculator</h1>
+<p class="sub">Enter your load and size. Get the profile length, cut list and stock bars needed.</p>
+<div class="grid">
+<div>
+<div class="card">
+<h2>Your bench</h2>
+<label>Load on top (weight)</label><div class="f"><input id="w" type="number" value="100" min="1"><span class="u">kg</span></div>
+<label>Length</label><div class="f"><input id="l" type="number" value="1500" min="300"><span class="u">mm</span></div>
+<label>Depth</label><div class="f"><input id="d" type="number" value="600" min="200"><span class="u">mm</span></div>
+<label>Height</label><div class="f"><input id="h" type="number" value="900" min="300"><span class="u">mm</span></div>
+<label>Stock bar length</label>
+<select id="s"><option value="1000">1000 mm</option><option value="2000">2000 mm</option><option value="3000" selected>3000 mm</option><option value="6000">6000 mm</option></select>
+<label class="chk"><input id="sh" type="checkbox" checked> Lower shelf frame</label>
+<label class="chk"><input id="fl" type="checkbox"> Long rails as one full-length piece</label>
+<label class="chk"><input id="wh" type="checkbox"> Add wheels (casters)</label>
+<div id="whl" style="display:none"><label>Wheel height (floor to mounting plate)</label><div class="f"><input id="wv" type="number" value="100" min="20"><span class="u">mm</span></div></div>
+<label class="chk"><input id="sp" type="checkbox"> Build as two smaller boxes</label>
+<div id="sol" style="display:none"><label>Split direction</label><select id="so"><option value="len">Along the length (left / right)</option><option value="dep">Along the depth (front / back)</option></select></div>
+<div id="shl"><label>Shelf load</label><div class="f"><input id="sw" type="number" value="40" min="0"><span class="u">kg</span></div></div>
+</div>
+<div class="card"><h2>Assumptions</h2><p class="small">Profile 20×20 mm, Ix ≈ 7,000 mm⁴ (conservative), aluminium E = 70 GPa. Rails sag limit span/500, joists span/400, joist spacing ≤ 400 mm for a plywood top. Legs run full height, rails and joists fit between them (length − 40 mm). This is an estimate: 2020 is light, so add safety margin and use diagonal bracing for heavy work.</p></div>
+</div>
+<div>
+<div class="card"><h2>Profile needed</h2><div class="big" id="tot"></div>
+<div class="row" id="kpi"></div></div>
+<div class="card"><h2>Checks</h2><div id="chk"></div></div>
+<div class="card"><h2>3D view</h2><canvas id="cv" style="width:100%;height:380px;touch-action:none;cursor:grab;display:block"></canvas><label class="chk"><input id="pl" type="checkbox" checked> Show top plate and shelf board</label><p class="small">Drag to rotate. Scroll or pinch to zoom.</p></div>
+<div class="card"><h2>Layout</h2><svg id="svg" viewBox="0 0 520 330"></svg></div>
+<div class="card"><h2>Cut list</h2><div class="tw"><table id="cut"></table></div></div>
+<div class="card"><h2>Cutting diagram (2D)</h2><div id="bars"></div><p class="small">Each strip is one stock bar, drawn to scale. Lengths in mm, 3 mm allowed per cut.</p></div>
+<div class="card"><h2>Hardware (estimate)</h2><div id="hw"></div></div>
+</div>
+</div>
+</main>
+<script>
+const E=70000,I=7000,G=9.81,$=id=>document.getElementById(id);
+function rails(kg,L){let n=2,ok=false,seg=0;for(n=2;n<=10;n++){seg=(L-20*n)/(n-1);if(seg<=60)return{n:n-1,seg:(L-20*(n-1))/(n-2||1),ok:false};
+const w=kg*G/2/L,d=5*w*Math.pow(seg,4)/(384*E*I);if(d<=seg/500){ok=true;break}}
+if(!ok){n=10;seg=(L-200)/9}return{n,seg,ok}}
+function joists(kg,L,D){const span=D-40;let m=1,ok=false;for(m=1;m<=60;m++){const F=kg*G/(m+1),d=5*F*Math.pow(span,3)/(384*E*I);
+if(d<=span/400&&L/(m+1)<=400){ok=true;break}}return{m,ok,span}}
+function pack(parts,stock){const k=3,bars=[];parts.sort((a,b)=>b.len-a.len);
+for(const p of parts){let b=bars.find(x=>x.free>=p.len+k);if(!b){b={free:stock,used:0,items:[]};bars.push(b)}b.free-=p.len+k;b.used+=p.len;b.items.push(p)}
+return bars}
+function calc(){
+const kg=+$('w').value||0,L=+$('l').value||0,D=+$('d').value||0,H=+$('h').value||0,S=+$('s').value,sh=$('sh').checked,sw=sh?(+$('sw').value||0):0;
+const fl=$('fl').checked,wc=$('wh').checked,wv=wc?(+$('wv').value||0):0,Hf=H-wv;
+if(L<300||D<200||H<300||kg<=0){return}
+if(Hf<200){$('tot').textContent='Wheels too tall for this height';return}
+const mods=$('sp').checked?2:1,dp=mods>1&&$('so').value==='dep',Lm=dp?L:L/mods,Dm=dp?D/2:D,kgm=kg/mods,r=rails(kgm,Lm),j=joists(kgm,Lm,Dm),n=r.n,seg=r.seg;
+const levels=sh?2:1,js=sh?joists(Math.max(sw/mods,1),Lm,Dm):null;
+const items=[];
+items.push(['Legs',Hf,(4+2*(n-2))*mods]);
+const segs=n-1;
+if(fl)items.push(['Long rails (full length)',Math.round(Lm),2*levels*mods]);else items.push(['Long rails (between legs)',Math.round(seg),2*segs*levels*mods]);
+items.push(['Depth rails (left/right)',Dm-(fl?80:40),2*levels*mods]);
+items.push(['Top joists',Dm-40,j.m*mods]);
+if(sh)items.push(['Shelf joists',Dm-40,js.m*mods]);
+const rows=items.filter(i=>i[2]>0);
+let tot=0,parts=[];rows.forEach(i=>{tot+=i[1]*i[2];for(let q=0;q<i[2];q++)parts.push({len:i[1],name:i[0]})});
+const bars=pack(parts.slice(),S),legs=rows[0][2];
+$('tot').textContent=(tot/1000).toFixed(2)+' m';
+const waste=bars.length*S-tot;
+$('kpi').innerHTML=`<div><b>${parts.length}</b><span>pieces</span></div><div><b>${bars.length}</b><span>× ${S/1000} m bars</span></div><div><b>${(waste/1000).toFixed(2)} m</b><span>offcut waste</span></div><div><b>${legs}</b><span>legs</span></div>`;
+$('cut').innerHTML='<tr><th>Part</th><th>Length</th><th>Qty</th><th>Subtotal</th></tr>'+rows.map(i=>`<tr><td>${i[0]}</td><td>${i[1]} mm</td><td>${i[2]}</td><td>${(i[1]*i[2]/1000).toFixed(2)} m</td></tr>`).join('')+`<tr><td><b>Total</b></td><td></td><td><b>${parts.length}</b></td><td><b>${(tot/1000).toFixed(2)} m</b></td></tr>`;
+const joints=((fl?2*n*levels:segs*2*2*levels)+(2*2*levels)+(j.m*2)+(sh?js.m*2:0))*mods+(mods>1?6:0);
+$('hw').innerHTML=`<table><tr><td>Corner / angle brackets</td><td>~${joints}</td></tr><tr><td>T-nuts (M5)</td><td>~${joints*2}</td></tr><tr><td>M5×8 bolts</td><td>~${joints*2}</td></tr>${mods>1?'<tr><td>Joining the two boxes</td><td>6 brackets (included above)</td></tr>':''}<tr><td>${wc?'Wheels (casters), '+wv+' mm high':'Leveling feet'}</td><td>${legs}</td></tr><tr><td>Top plate (plywood or similar)</td><td>${L} × ${D} mm</td></tr></table>`;
+const P=(kg+sw)*G/legs,Pc=Math.PI**2*E*I/(Hf*Hf),fs=Pc/P;
+const c=[];
+c.push([r.ok,`Long rails: ${n} leg pair${n>1?'s':''}, spans of ${Math.round(seg)} mm${r.ok?'':' (still over sag limit, add a center brace or use 2040)'}`]);
+c.push([j.ok,`Top joists: ${j.m} joist${j.m>1?'s':''}, spacing about ${Math.round(Lm/(j.m+1))} mm${j.ok?'':' (sag over limit, consider 2040 for joists)'}`]);
+c.push([fs>=4,`Leg buckling safety factor ${fs.toFixed(1)}× (${(P/G).toFixed(0)} kg per leg)${fs>=4?'':' (low, add cross bracing or shorten the bench)'}`]);
+if(fl)c.push([Lm<=S,'Long rails are single bars of '+Math.round(Lm)+' mm, fixed to the outside of the legs.'+(Lm<=S?'':' This is longer than your '+S+' mm stock bar, so choose a longer stock bar.')]);
+if(wc)c.push([true,'Wheels: legs are cut to '+Hf+' mm so the bench stays '+H+' mm tall. Each of the '+legs+' casters should be rated for at least '+Math.ceil((kg+sw)*1.5/legs)+' kg (load plus 50% margin, bench weight not included). Use locking casters.']);
+if(mods>1)c.push([true,'Two boxes of '+Math.round(Lm)+' × '+Math.round(Dm)+' mm, each carrying half the load. Bolt them together at the adjacent legs and top rails.']);
+if(H>=800)c.push([true,'Add diagonal bracing or a rear panel to stop racking side to side.']);
+$('chk').innerHTML=c.map(x=>`<div class="note ${x[0]?'':'w'}">${x[0]?'✓':'⚠'} ${x[1]}</div>`).join('');
+draw(L,D,Hf,n,seg,j.m,sh,js?js.m:0,mods,dp);
+setModel(L,D,Hf,n,j.m,sh,js?js.m:0,mods,dp,fl);render3d();drawBars(bars,S);
+}
+function draw(L,D,H,n,seg,m,sh,ms,mods=1,dp=false){
+const W=480,s1=Math.min(W/L,150/D),pw=L*s1,ph=D*s1,x0=20,y0=14,t=Math.max(3,20*s1);
+let o=`<text x="${x0}" y="10" font-size="10" fill="var(--mu)">Top view</text>`;
+o+=`<rect x="${x0}" y="${y0}" width="${pw}" height="${ph}" fill="none" stroke="var(--pr)" stroke-width="${t}"/>`;
+if(dp){for(let q=0;q<2;q++)for(let i=1;i<=m;i++){const x=x0+pw*i/(m+1),ya=y0+q*ph/2;o+=`<line x1="${x}" y1="${ya}" x2="${x}" y2="${ya+ph/2}" stroke="var(--pr)" stroke-width="${Math.max(2,t*.7)}"/>`}}else for(let q=0;q<mods;q++)for(let i=1;i<=m;i++){const x=x0+pw/mods*(q+i/(m+1));o+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+ph}" stroke="var(--pr)" stroke-width="${Math.max(2,t*.7)}"/>`}
+const lx=[];for(let q=0;q<(dp?1:mods);q++)for(let i=0;i<n;i++)lx.push(x0+pw/(dp?1:mods)*(q+i/(n-1)));
+if(mods>1)o+=dp?`<line x1="${x0-4}" y1="${y0+ph/2}" x2="${x0+pw+4}" y2="${y0+ph/2}" stroke="var(--ac)" stroke-dasharray="4 3"/>`:`<line x1="${x0+pw/2}" y1="${y0-4}" x2="${x0+pw/2}" y2="${y0+ph+4}" stroke="var(--ac)" stroke-dasharray="4 3"/>`;
+lx.forEach((x,i)=>{(dp?[y0,y0+ph/2,y0+ph]:[y0,y0+ph]).forEach(y=>{o+=`<rect x="${x-t}" y="${y-t}" width="${t*2}" height="${t*2}" fill="var(--ac)"/>`})});
+o+=`<text x="${x0+pw/2}" y="${y0+ph+t+12}" font-size="11" text-anchor="middle" fill="var(--tx)">${L} mm</text>`;
+o+=`<text x="${x0+pw+t+8}" y="${y0+ph/2}" font-size="11" fill="var(--tx)">${D} mm</text>`;
+const fy=y0+ph+t+40,s2=Math.min(W/L,130/H),fh=H*s2,fw=L*s2;
+o+=`<text x="${x0}" y="${fy-6}" font-size="10" fill="var(--mu)">Front view</text>`;
+const tt=Math.max(3,20*s2);
+o+=`<rect x="${x0}" y="${fy}" width="${fw}" height="${tt}" fill="var(--pr)"/>`;
+if(sh)o+=`<rect x="${x0}" y="${fy+fh-150*s2-tt}" width="${fw}" height="${tt}" fill="var(--pr)"/>`;
+const fm=dp?1:mods;for(let q=0;q<fm;q++)for(let i=0;i<n;i++){const x=x0+q*fw/fm+(fw/fm-tt)*i/(n-1);o+=`<rect x="${x}" y="${fy}" width="${tt}" height="${fh}" fill="var(--ac)"/>`}
+o+=`<text x="${x0+fw+8}" y="${fy+fh/2}" font-size="11" fill="var(--tx)">${H} mm</text>`;
+const svg=$('svg');svg.setAttribute('viewBox',`0 0 520 ${fy+fh+10}`);svg.innerHTML=o}
+const COL={'Legs':'#c2410c','Long rails (between legs)':'#2563eb','Long rails (full length)':'#2563eb','Depth rails (left/right)':'#0d9488','Top joists':'#7c3aed','Shelf joists':'#db2777'};
+function drawBars(bars,S){const W=600,used=[...new Set(bars.flatMap(b=>b.items.map(p=>p.name)))];
+let h='<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:12px">'+used.map(k=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${COL[k]};margin-right:4px"></i>${k}</span>`).join('')+'</div>';
+bars.forEach((b,i)=>{let x=0,g='';b.items.forEach(p=>{const w=p.len/S*W;g+=`<rect x="${x}" y="0" width="${w}" height="30" fill="${COL[p.name]}" rx="2"/>`;if(w>30)g+=`<text x="${x+w/2}" y="19" font-size="10" fill="#fff" text-anchor="middle">${p.len}</text>`;x+=(p.len+3)/S*W});
+h+=`<div class="small" style="margin:8px 0 2px">Bar ${i+1} of ${bars.length}: ${b.items.length} pieces, about ${Math.max(0,Math.round(b.free))} mm left over</div><svg viewBox="0 0 ${W} 30"><rect width="${W}" height="30" fill="var(--bg)" stroke="var(--bd)"/>${g}</svg>`});
+$('bars').innerHTML=h}
+const FACES=[{n:[-1,0,0],v:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]},{n:[1,0,0],v:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]},{n:[0,-1,0],v:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]},{n:[0,1,0],v:[[0,1,0],[0,1,1],[1,1,1],[1,1,0]]},{n:[0,0,-1],v:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]]},{n:[0,0,1],v:[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]}];
+let M=[],P=[],yaw=.7,pit=.45,zm=1,mdl={L:1,D:1,H:1};
+function setModel(L,D,H,n,m,sh,ms,mods=1,dp=false,fl=false){const Lm=dp?L:L/mods,Dm=dp?D/2:D,allM=[],allP=[];
+for(let q=0;q<mods;q++){setModel1(Lm,Dm,H,n,m,sh,ms,fl);const mv=b=>{if(dp)b.z+=q*Dm;else b.x+=q*Lm};M.forEach(mv);P.forEach(mv);allM.push(...M);allP.push(...P)}
+M=allM;P=allP;mdl={L,D,H}}
+function setModel1(L,D,H,n,m,sh,ms,fl){M=[];P=[];mdl={L,D,H};
+const xs=[];for(let i=0;i<n;i++)xs.push((L-20)*i/(n-1));const zs=[0,D-20],lz=fl?[20,D-40]:zs;
+xs.forEach(x=>lz.forEach(z=>M.push({x,y:0,z,w:20,h:H,d:20,c:[194,65,12],a:1})));
+const frame=(y,mj)=>{if(fl)zs.forEach(z=>M.push({x:0,y,z,w:L,h:20,d:20,c:[37,99,235],a:1}));else for(let i=0;i<n-1;i++)zs.forEach(z=>M.push({x:xs[i]+20,y,z,w:xs[i+1]-xs[i]-20,h:20,d:20,c:[37,99,235],a:1}));
+[0,L-20].forEach(x=>M.push({x,y,z:fl?40:20,w:20,h:20,d:fl?D-80:D-40,c:[13,148,136],a:1}));
+for(let k=1;k<=mj;k++)M.push({x:L*k/(mj+1)-10,y,z:20,w:20,h:20,d:D-40,c:[mj===ms&&y===150?219:124,y===150?39:58,y===150?119:237],a:1})};
+frame(H-20,m);P.push({x:0,y:H,z:0,w:L,h:18,d:D,c:[222,184,135],a:.55});
+if(sh){frame(150,ms);P.push({x:0,y:170,z:0,w:L,h:12,d:D,c:[222,184,135],a:.55})}}
+function render3d(){const cv=$('cv');if(!M.length)return;const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+const {L,D,H}=mdl,cx=L/2,cy=H/2,cz=D/2,dg=Math.hypot(L,H,D),sc=Math.min(w,h)/dg*1.5*zm,cam=dg*3;
+const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
+const rot=(x,y,z)=>{const x1=x*ca+z*sa,z1=-x*sa+z*ca;return[x1,y*cp-z1*sp,y*sp+z1*cp]};
+const lt=[-.3,.7,.65],ln=Math.hypot(...lt),faces=[];
+for(const b of M.concat($('pl').checked?P:[]))for(const f of FACES){const nr=rot(...f.n);if(nr[2]<=0)continue;
+const pts=f.v.map(v=>{const r=rot(b.x+v[0]*b.w-cx,b.y+v[1]*b.h-cy,b.z+v[2]*b.d-cz),s=sc*cam/(cam-r[2]);return[w/2+r[0]*s,h/2-r[1]*s,r[2]]});
+const lum=.45+.55*Math.max(0,(nr[0]*lt[0]+nr[1]*lt[1]+nr[2]*lt[2])/ln);
+faces.push({pts,z:pts.reduce((a,p)=>a+p[2],0)/4,col:`rgba(${b.c.map(v=>Math.round(v*lum)).join(',')},${b.a})`})}
+faces.sort((a,b)=>a.z-b.z);g.lineWidth=.6;g.strokeStyle='rgba(0,0,0,.35)';
+for(const f of faces){g.beginPath();f.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=f.col;g.fill();g.stroke()}}
+(()=>{const cv=$('cv'),ptr=new Map();let pd=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);pd=0});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId);
+if(ptr.size===1){yaw+=(e.clientX-o[0])*.01;pit=Math.max(-.2,Math.min(1.4,pit+(e.clientY-o[1])*.01))}
+ptr.set(e.pointerId,[e.clientX,e.clientY]);
+if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zm=Math.max(.4,Math.min(4,zm*d/pd));pd=d}
+render3d()});
+const up=e=>{ptr.delete(e.pointerId);pd=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zm=Math.max(.4,Math.min(4,zm*(e.deltaY<0?1.1:.9)));render3d()},{passive:false});
+$('pl').addEventListener('change',render3d);window.addEventListener('resize',render3d)})();
+['w','l','d','h','s','sh','sw','sp','so','wh','wv','fl'].forEach(id=>$(id).addEventListener('input',()=>{$('shl').style.display=$('sh').checked?'block':'none';$('sol').style.display=$('sp').checked?'block':'none';$('whl').style.display=$('wh').checked?'block':'none';calc()}));
+calc();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="tiny-weather-station">
+  <defs>
+    <linearGradient id="g-tiny-weather-station" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c192c"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <pattern id="p-tiny-weather-station" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#g-tiny-weather-station)"/>
+  <rect width="640" height="360" fill="url(#p-tiny-weather-station)"/>
+  <circle cx="520" cy="70" r="120" fill="#38bdf8" opacity="0.12"/>
+  <circle cx="110" cy="300" r="110" fill="#fde047" opacity="0.12"/>
+  
+        <rect x="336" y="64" width="64" height="64" rx="8" fill="#fde047"/>
+        <rect x="184" y="160" width="240" height="72" rx="8" fill="#e0f2fe"/>
+        <rect x="224" y="120" width="128" height="56" rx="8" fill="#e0f2fe"/>
+        <rect x="196" y="254" width="16" height="32" fill="#38bdf8"/>
+        <rect x="260" y="254" width="16" height="44" fill="#38bdf8"/>
+        <rect x="324" y="254" width="16" height="32" fill="#38bdf8"/>
+        <rect x="388" y="254" width="16" height="44" fill="#38bdf8"/>
+      
+  <rect x="20" y="20" width="10" height="10" fill="#e0f2fe" opacity="0.45"/>
+  <rect x="610" y="330" width="10" height="10" fill="#38bdf8" opacity="0.55"/>
+</svg>

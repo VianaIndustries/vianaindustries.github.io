@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plywood Drawer Generator</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6a65;--bd:#dedcd4;--ac:#c2410c;--ok:#15803d;--wn:#b45309;--pr:#a8814f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#222220;--tx:#efeee9;--mu:#9a9990;--bd:#383835;--ac:#fb923c;--ok:#4ade80;--wn:#fbbf24;--pr:#c9a46c}}
+:root[data-theme="dark"]{--bg:#171716;--card:#222220;--tx:#efeee9;--mu:#9a9990;--bd:#383835;--ac:#fb923c;--ok:#4ade80;--wn:#fbbf24;--pr:#c9a46c}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1020px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:0 0 10px}
+.sub{color:var(--mu);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:310px 1fr;gap:16px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 3px}
+.f{display:flex;align-items:center;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=number],select{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.u{color:var(--mu);width:30px;font-size:13px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--tx);font-size:14px}
+.chk input{width:auto}
+.big{font-size:40px;font-weight:700;color:var(--ac);line-height:1.1}
+.row{display:flex;gap:20px;flex-wrap:wrap;margin-top:10px}
+.row div{min-width:90px}.row b{display:block;font-size:20px}.row span{font-size:12px;color:var(--mu)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-weight:500;font-size:12px}
+.note{font-size:13px;margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--bg);border-left:3px solid var(--ok)}
+.note.w{border-color:var(--wn)}
+svg{width:100%;height:auto;display:block}
+.small{font-size:12px;color:var(--mu)}
+button{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);cursor:pointer;margin-top:10px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Plywood Drawer Generator</h1>
+<p class="sub">Enter the cabinet opening. Get drawer box sizes, a cut list, sheet nesting and a 3D preview.</p>
+<div class="grid">
+<div>
+<div class="card">
+<h2>Cabinet opening</h2>
+<div class="two">
+<div><label>Width (inside)</label><div class="f"><input id="w" type="number" value="450" min="150"><span class="u">mm</span></div></div>
+<div><label>Height</label><div class="f"><input id="h" type="number" value="150" min="60"><span class="u">mm</span></div></div>
+</div>
+<div class="two">
+<div><label>Depth (inside)</label><div class="f"><input id="d" type="number" value="500" min="200"><span class="u">mm</span></div></div>
+<div><label>Number of drawers</label><div class="f"><input id="q" type="number" value="1" min="1" max="20"><span class="u"></span></div></div>
+</div>
+<label>Expected load per drawer</label><div class="f"><input id="ld" type="number" value="15" min="1"><span class="u">kg</span></div>
+</div>
+
+<div class="card">
+<h2>Slides and clearances</h2>
+<label>Slide type</label>
+<select id="st"><option value="side" selected>Side-mount ball bearing</option><option value="under">Undermount</option><option value="wood">Wooden runners</option><option value="custom">Custom</option></select>
+<div class="two">
+<div><label>Clearance per side</label><div class="f"><input id="sc" type="number" value="12.7" step="0.1"><span class="u">mm</span></div></div>
+<div><label>Height clearance</label><div class="f"><input id="vg" type="number" value="20"><span class="u">mm</span></div></div>
+</div>
+<label>Slide length</label>
+<select id="sl"><option value="auto" selected>Auto (longest that fits)</option><option>250</option><option>300</option><option>350</option><option>400</option><option>450</option><option>500</option><option>550</option><option>600</option><option>700</option><option>800</option></select>
+</div>
+
+<div class="card">
+<h2>Drawer box</h2>
+<label>Plywood thickness (all parts)</label>
+<select id="t"><option>9</option><option selected>12</option><option>15</option><option>18</option></select>
+<label>Bottom</label>
+<select id="bo"><option value="groove" selected>Grooved into all four walls</option><option value="under">Applied under the box</option></select>
+<div id="gb" class="two">
+<div><label>Groove depth</label><div class="f"><input id="gd" type="number" value="5"><span class="u">mm</span></div></div>
+<div><label>Groove from bottom</label><div class="f"><input id="gh" type="number" value="10"><span class="u">mm</span></div></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Drawer front</h2>
+<label class="chk" style="margin-top:0"><input id="fc" type="checkbox" checked> Include front panel (overlay or inset)</label>
+<div id="fb">
+<label>Mounting</label>
+<select id="fm"><option value="over" selected>Overlay (covers the opening edge)</option><option value="in">Inset (sits inside the opening)</option></select>
+<div class="two">
+<div><label id="ovl">Overlay per side</label><div class="f"><input id="ov" type="number" value="12"><span class="u">mm</span></div></div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Plywood sheets</h2>
+<label>Optimize for</label>
+<select id="md"><option value="waste" selected>Least waste (fewest sheets, tight packing)</option><option value="cuts">Fewest cuts (straight row cuts)</option></select>
+<label>Sheet size</label>
+<select id="ss"><option value="2440x1220" selected>2440 × 1220 mm</option><option value="2500x1250">2500 × 1250 mm</option><option value="1525x1525">1525 × 1525 mm</option><option value="1220x610">1220 × 610 mm (half sheet)</option></select>
+<div class="two">
+<div><label>Saw kerf</label><div class="f"><input id="kf" type="number" value="3" step="0.5"><span class="u">mm</span></div></div>
+<div><label>Price per sheet</label><div class="f"><input id="pr" type="number" value="0" min="0"><span class="u"></span></div></div>
+</div>
+<label class="chk"><input id="rt" type="checkbox"> Allow rotating parts (ignores grain)</label>
+</div>
+
+<div class="card"><h2>Assumptions</h2><p class="small">Box width = opening − 2 × side clearance. Box height = opening − height clearance. Box depth = slide length. Plywood bottom deflection is a rough estimate (E ≈ 6 GPa, limit span/200, edges simply supported). Confirm clearances against your slide maker’s data sheet. Face height for an overlay face is the opening height + 2 × overlay − 3 mm gap, so adjust for stacked drawers that share a divider.</p></div>
+</div>
+
+<div>
+<div class="card"><h2>Plywood needed</h2><div class="big" id="tot"></div>
+<div class="row" id="kpi"></div></div>
+<div class="card"><h2>Checks</h2><div id="chk"></div></div>
+<div class="card"><h2>3D view</h2><canvas id="cv" style="width:100%;height:380px;touch-action:none;cursor:grab;display:block"></canvas>
+<label class="chk"><input id="ex" type="checkbox"> Exploded view</label><p class="small">Drag to rotate. Scroll or pinch to zoom. The face is at the front-left.</p></div>
+<div class="card"><h2>Drawer box drawings</h2><svg id="svg" viewBox="0 0 520 330"></svg></div>
+<div class="card"><h2>Cut list</h2><div class="tw"><table id="cut"></table></div><button id="cp">Copy cut list</button> <span class="small" id="cps"></span><p class="small">Length runs along the face grain. Quantities include all drawers.</p></div>
+<div class="card"><h2>Sheet layouts</h2><div id="sheets"></div><p class="small">Parts are drawn to scale. Kerf is allowed between all parts.</p></div>
+<div class="card"><h2>Hardware (estimate)</h2><div id="hw"></div></div>
+</div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),G=9.81,f1=x=>+(Math.round(x*10)/10);
+const COL={Side:'#c2410c',Back:'#0d9488',Bottom:'#7c3aed',Front:'#db2777'};
+const RGB={Side:[194,65,12],Back:[13,148,136],Bottom:[124,58,237],Front:[219,39,119]};
+const STD=[250,300,350,400,450,500,550,600,700,800];
+let M=[],yaw=.65,pit=.5,zm=1,mdl={cx:1,cy:1,cz:1,dg:1};
+let cutText='';
+
+function nest(items,SL,SW,k,rot){
+  const sheets=[],bad=[];
+  const its=items.map(p=>{
+    let x=p.len,y=p.wid,r=false;
+    if(rot&&y>x){[x,y]=[y,x];r=true}
+    if(x>SL||y>SW){
+      if(rot&&y<=SL&&x<=SW){[x,y]=[y,x];r=!r}
+      else{bad.push(p);return null}
+    }
+    return{...p,x,y,r};
+  }).filter(Boolean).sort((a,b)=>b.y-a.y||b.x-a.x);
+  for(const p of its){
+    let done=false;
+    for(const s of sheets){
+      for(const r of s.rows){
+        if(r.h>=p.y+k&&r.x+p.x<=SL){s.parts.push({...p,px:r.x,py:r.y});r.x+=p.x+k;done=true;break}
+      }
+      if(done)break;
+      if(s.y+p.y<=SW){const r={y:s.y,h:p.y+k,x:0};s.rows.push(r);s.y+=p.y+k;s.parts.push({...p,px:0,py:r.y});r.x=p.x+k;done=true;break}
+    }
+    if(!done){
+      const s={rows:[],parts:[],y:0},r={y:0,h:p.y+k,x:p.x+k};
+      s.rows.push(r);s.y=p.y+k;s.parts.push({...p,px:0,py:0});sheets.push(s);
+    }
+  }
+  return{sheets,bad};
+}
+
+function maxrects(items,SL,SW,k,hr){
+  const sheets=[];
+  const fit=(s,p)=>{
+    let b=null;
+    for(const [w,h,r] of p.o)for(const f of s.free){
+      if(w+k>f.w||h+k>f.h)continue;
+      const lw=f.w-w-k,lh=f.h-h-k;
+      const sc=hr===0?[Math.min(lw,lh),Math.max(lw,lh)]:hr===1?[f.w*f.h-(w+k)*(h+k),Math.min(lw,lh)]:[f.y+h+k,f.x];
+      if(!b||sc[0]<b.sc[0]||(sc[0]===b.sc[0]&&sc[1]<b.sc[1]))b={sc,x:f.x,y:f.y,w,h,r};
+    }
+    return b;
+  };
+  const put=(s,p,b)=>{
+    s.parts.push({...p,px:b.x,py:b.y,x:b.w,y:b.h,r:b.r});
+    const R={x:b.x,y:b.y,w:b.w+k,h:b.h+k},nf=[];
+    for(const f of s.free){
+      if(R.x>=f.x+f.w||R.x+R.w<=f.x||R.y>=f.y+f.h||R.y+R.h<=f.y){nf.push(f);continue}
+      if(R.x>f.x)nf.push({x:f.x,y:f.y,w:R.x-f.x,h:f.h});
+      if(R.x+R.w<f.x+f.w)nf.push({x:R.x+R.w,y:f.y,w:f.x+f.w-R.x-R.w,h:f.h});
+      if(R.y>f.y)nf.push({x:f.x,y:f.y,w:f.w,h:R.y-f.y});
+      if(R.y+R.h<f.y+f.h)nf.push({x:f.x,y:R.y+R.h,w:f.w,h:f.y+f.h-R.y-R.h});
+    }
+    s.free=nf.filter((a,i)=>!nf.some((c,j)=>j!==i&&c.x<=a.x&&c.y<=a.y&&c.x+c.w>=a.x+a.w&&c.y+c.h>=a.y+a.h&&(j<i||!(a.x===c.x&&a.y===c.y&&a.w===c.w&&a.h===c.h))));
+  };
+  for(const p of items){
+    let s=null,b=null;
+    for(const sh of sheets){b=fit(sh,p);if(b){s=sh;break}}
+    if(!b){s={parts:[],free:[{x:0,y:0,w:SL+k,h:SW+k}]};sheets.push(s);b=fit(s,p)}
+    put(s,p,b);
+  }
+  return sheets;
+}
+function shelf(items,SL,SW,k,bf){
+  const sheets=[];
+  for(const p of items){
+    let pick=null;
+    for(const s of sheets){
+      for(const r of s.rows){
+        if(r.h<p.y||r.x+p.x>SL)continue;
+        const sc=bf?(r.h-p.y)*10000+(SL-r.x-p.x):0;
+        if(!pick||sc<pick.sc)pick={s,r,sc};
+        if(!bf)break;
+      }
+      if(pick&&!bf)break;
+    }
+    if(!pick){
+      for(const s of sheets)if(s.y+p.y<=SW){const r={y:s.y,h:p.y,x:0,n:0,re:0};s.rows.push(r);s.y+=p.y+k;pick={s,r};break}
+    }
+    if(!pick){const s={rows:[],parts:[],y:0},r={y:0,h:p.y,x:0,n:0,re:0};s.rows.push(r);s.y=p.y+k;sheets.push(s);pick={s,r}}
+    const {s,r}=pick;
+    s.parts.push({...p,px:r.x,py:r.y});r.x+=p.x+k;r.n++;if(p.y<r.h)r.re++;
+  }
+  let cuts=0;
+  for(const s of sheets){const R=s.rows.length;cuts+=(s.y-k<SW?R:R-1);for(const r of s.rows)cuts+=(r.x-k<SL?r.n:r.n-1)+r.re}
+  return{sheets,cuts};
+}
+function shelfBest(base,SL,SW,k,rot,bad){
+  const orient=(p,m)=>{const o=m===1&&p.o.length>1?(p.o.find(a=>a[0]>=a[1])||p.o[0]):p.o[0];return{...p,x:o[0],y:o[1],r:o[2]}};
+  const sorts=[(a,b)=>b.y-a.y||b.x-a.x,(a,b)=>b.y-a.y||(a.name<b.name?-1:a.name>b.name?1:0)||b.x-a.x,(a,b)=>b.x*b.y-a.x*a.y,(a,b)=>b.x-a.x||b.y-a.y];
+  const cand=[];
+  for(const m of rot?[0,1]:[0])for(const so of sorts)for(const bf of [0,1])cand.push(shelf(base.map(p=>orient(p,m)).sort(so),SL,SW,k,bf));
+  const ms=Math.min(...cand.map(c=>c.sheets.length));
+  const best=cand.filter(c=>c.sheets.length===ms).sort((a,b)=>a.cuts-b.cuts)[0];
+  return{sheets:best.sheets,bad,cuts:best.cuts};
+}
+function quick(W,H,N){
+  const t=+$('t').value,sc=+$('sc').value||0,vg=+$('vg').value||0,bot=$('bo').value,g=+$('gd').value||0,fm=$('fm').value,ov=+$('ov').value||0,D=+$('d').value||0,sv=$('sl').value;
+  const [SL,SW]=$('ss').value.split('x').map(Number),k=+$('kf').value||0,rot=$('rt').checked;
+  const BW=W-2*sc,BH=H-vg;let BL;
+  if(sv==='auto'){const c=STD.filter(x=>x<=D-15);BL=c.length?c[c.length-1]:D-15}else BL=+sv;
+  if(BW<100||BH<40||BL<150)return null;
+  const sH=bot==='under'?BH-t:BH,bw=bot==='groove'?BW-2*t+2*g:BW,bl=bot==='groove'?($('fc').checked?BL-t+g:BL-2*t+2*g):BL;
+  const fw=fm==='over'?W+2*ov:W-2*ov,fh=fm==='over'?H+2*ov-3:H-3;
+  const P=[['Side',BL,sH,2],['Back',BW-2*t,sH,1],['Bottom',bl,bw,1],$('fc').checked?['Front',fw,fh,1]:['Front',BW-2*t,sH,1]],items=[];
+  for(let i=0;i<N;i++)P.forEach(p=>{for(let j=0;j<p[3];j++)items.push({name:p[0],len:f1(p[1]),wid:f1(p[2])})});
+  const r=nestBest(items,SL,SW,k,rot,'fast');
+  return r.bad.length?null:r.sheets.length/N;
+}
+function tipFor(W,H){
+  const N=12,base=quick(W,H,N);if(!base)return'';
+  let bw=null,bh=null;
+  for(let d=-60;d<=60;d+=5){
+    if(!d)continue;
+    const a=quick(W+d,H,N),b=quick(W,H+d,N);
+    if(a&&a<base&&(!bw||a<bw.c||(a===bw.c&&Math.abs(d)<Math.abs(bw.d))))bw={d,c:a};
+    if(b&&b<base&&(!bh||b<bh.c||(b===bh.c&&Math.abs(d)<Math.abs(bh.d))))bh={d,c:b};
+  }
+  const dp=c=>(1/c).toFixed(1),m=(d,v)=>`${Math.abs(d)} mm ${d<0?'smaller':'larger'} (${v+d} mm)`;
+  let o='';
+  if(bw)o+=`<div class="note">💡 Tip: if your design allows, make the opening width ${m(bw.d,W)}. That goes from ${dp(base)} to ${dp(bw.c)} drawers per sheet.</div>`;
+  if(bh)o+=`<div class="note">💡 Tip: if your design allows, make the opening height ${m(bh.d,H)}. That goes from ${dp(base)} to ${dp(bh.c)} drawers per sheet.</div>`;
+  if(!bw&&!bh)o=`<div class="note">✓ This size already nests well, about ${dp(base)} drawers per sheet. Small changes to the width or height would not save plywood.</div>`;
+  return o+'<div class="small" style="margin-bottom:6px">Tip estimates assume 12 identical drawers with the same settings.</div>';
+}
+function nestBest(items,SL,SW,k,rot,mode){
+  const bad=[],base=[];
+  items.forEach(p=>{
+    const o=[[p.len,p.wid,false]];if(rot)o.push([p.wid,p.len,true]);
+    const ok=o.filter(a=>a[0]<=SL&&a[1]<=SW);
+    if(!ok.length)bad.push(p);else base.push({...p,o:ok});
+  });
+  const sorts=[
+    (a,b)=>b.len*b.wid-a.len*a.wid,
+    (a,b)=>Math.max(b.len,b.wid)-Math.max(a.len,a.wid),
+    (a,b)=>b.wid-a.wid||b.len-a.len,
+    (a,b)=>b.len-a.len||b.wid-a.wid,
+    (a,b)=>(b.len+b.wid)-(a.len+a.wid)
+  ];
+  if(mode==='cuts')return shelfBest(base,SL,SW,k,rot,bad);
+  let best=null;
+  const SS=mode==='fast'?sorts.slice(0,2):sorts,HH=mode==='fast'?[0]:[0,1,2];
+  for(const so of SS)for(const hr of HH){
+    const res=maxrects(base.slice().sort(so),SL,SW,k,hr);
+    const last=res[res.length-1],la=last?last.parts.reduce((a,p)=>a+p.x*p.y,0):0;
+    if(!best||res.length<best.n||(res.length===best.n&&la<best.la))best={n:res.length,la,res};
+  }
+  return{sheets:best?best.res:[],bad};
+}
+function calc(){
+  const W=+$('w').value||0,H=+$('h').value||0,D=+$('d').value||0,q=Math.max(1,Math.round(+$('q').value||1)),
+    t=+$('t').value,bt=+$('t').value,sc=+$('sc').value||0,vg=+$('vg').value||0,
+    cons='A',bot=$('bo').value,g=+$('gd').value||0,gh=+$('gh').value||0,
+    face=$('fc').checked,fm=$('fm').value,ft=+$('t').value,ov=+$('ov').value||0,kg=+$('ld').value||0;
+  const [SL,SW]=$('ss').value.split('x').map(Number),k=+$('kf').value||0,rot=$('rt').checked,price=+$('pr').value||0;
+  $('gb').classList.toggle('hide',bot!=='groove');
+  $('fb').classList.toggle('hide',!face);
+  $('ovl').textContent=fm==='over'?'Overlay per side':'Gap per side';
+  const BW=W-2*sc,BH=H-vg;
+  let BL;
+  const sv=$('sl').value;
+  if(sv==='auto'){const av=D-15;const c=STD.filter(x=>x<=av);BL=c.length?c[c.length-1]:av}else BL=+sv;
+  if(W<150||H<60||D<200||BW<100||BH<40||BL<150){
+    $('chk').innerHTML='<div class="note w">⚠ These dimensions leave no usable drawer box. Increase the opening or reduce the clearances.</div>';return}
+
+  const sH=bot==='under'?BH-bt:BH;
+  const sideLen=BL,fbLen=BW-2*t;
+  const bw=bot==='groove'?BW-2*t+2*g:BW,bl=bot==='groove'?(face?BL-t+g:BL-2*t+2*g):BL;
+  let fw=0,fh=0;
+  if(face){fw=fm==='over'?W+2*ov:W-2*ov;fh=fm==='over'?H+2*ov-3:H-3}
+  const parts=[
+    {name:'Side',len:f1(sideLen),wid:f1(sH),t,qty:2*q},
+    {name:'Back',len:f1(fbLen),wid:f1(sH),t,qty:q},
+    {name:'Bottom',len:f1(bl),wid:f1(bw),t:bt,qty:q}
+  ];
+  parts.push(face?{name:'Front',len:f1(fw),wid:f1(fh),t:ft,qty:q}:{name:'Front',len:f1(fbLen),wid:f1(sH),t,qty:q});
+
+  // nest by thickness
+  const groups={};
+  parts.forEach(p=>{(groups[p.t]=groups[p.t]||[]);for(let i=0;i<p.qty;i++)groups[p.t].push({name:p.name,len:p.len,wid:p.wid})});
+  let totSheets=0,usedArea=0,sh='',badAll=[],cutsTot=0;const sumRows=[];
+  Object.keys(groups).sort((a,b)=>b-a).forEach(th=>{
+    const res=nestBest(groups[th],SL,SW,k,rot,$('md').value);badAll.push(...res.bad);cutsTot+=res.cuts||0;
+    totSheets+=res.sheets.length;
+    const area=groups[th].reduce((a,p)=>a+p.len*p.wid,0);usedArea+=area;
+    sumRows.push([th,res.sheets.length,area/(res.sheets.length*SL*SW||1)]);
+    sh+=`<div class="small" style="margin:12px 0 4px"><b>${th} mm plywood</b>: ${res.sheets.length} sheet${res.sheets.length>1?'s':''}, ${Math.round(area/(res.sheets.length*SL*SW||1)*100)}% used${res.cuts!=null?`, about ${res.cuts} saw cuts`:''}</div>`;
+    res.sheets.forEach((s,i)=>{
+      const sc2=600/SL,h=SW*sc2;let g2='';
+      s.parts.forEach(p=>{
+        const x=p.px*sc2,y=p.py*sc2,w=p.x*sc2,hh=p.y*sc2,lab=p.r?`${f1(p.wid)}×${f1(p.len)}`:`${f1(p.len)}×${f1(p.wid)}`;
+        g2+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${COL[p.name]}" rx="1.5" stroke="var(--card)" stroke-width=".6"/>`;
+        if(w>46&&hh>11)g2+=`<text x="${x+w/2}" y="${y+hh/2+3.2}" font-size="8" fill="#fff" text-anchor="middle">${p.name} ${lab}</text>`;
+      });
+      sh+=`<div class="small" style="margin:6px 0 2px">Sheet ${i+1} of ${res.sheets.length}</div><svg viewBox="0 0 600 ${h}"><rect width="600" height="${h}" fill="var(--bg)" stroke="var(--bd)"/>${g2}</svg>`;
+    });
+  });
+  const legend='<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:4px;font-size:12px">'+Object.keys(COL).filter(n=>face||n!=='Face').map(n=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${COL[n]};margin-right:4px"></i>${n}</span>`).join('')+'</div>';
+  $('sheets').innerHTML=tipFor(W,H)+legend+sh+(badAll.length?`<div class="note w">⚠ ${badAll.length} part(s) are larger than the sheet and were left out.</div>`:'');
+
+  const totArea=parts.reduce((a,p)=>a+p.len*p.wid*p.qty,0);
+  $('tot').textContent=totSheets+' sheet'+(totSheets>1?'s':'');
+  const nParts=parts.reduce((a,p)=>a+p.qty,0);
+  $('kpi').innerHTML=`<div><b>${f1(BW)}×${f1(BL)}×${f1(BH)}</b><span>box W×D×H mm</span></div><div><b>${nParts}</b><span>parts</span></div><div><b>${(totArea/1e6).toFixed(2)} m²</b><span>plywood area</span></div>`+
+    `<div><b>${Math.round(usedArea/(totSheets*SL*SW||1)*100)}%</b><span>sheet yield</span></div>`+($('md').value==='cuts'?`<div><b>≈${cutsTot}</b><span>saw cuts</span></div>`:'')+(price>0?`<div><b>${(totSheets*price).toFixed(2)}</b><span>est. cost</span></div>`:'');
+
+  $('cut').innerHTML='<tr><th>Part</th><th>Length</th><th>Width</th><th>Thickness</th><th>Qty</th></tr>'+
+    parts.map(p=>`<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${COL[p.name]};margin-right:6px"></i>${p.name}</td><td>${p.len} mm</td><td>${p.wid} mm</td><td>${p.t} mm</td><td>${p.qty}</td></tr>`).join('')+
+    `<tr><td><b>Total</b></td><td></td><td></td><td></td><td><b>${nParts}</b></td></tr>`;
+  cutText=parts.map(p=>`${p.name}\t${p.len}\t${p.wid}\t${p.t}\t${p.qty}`).join('\n');
+  cutText='Part\tLength\tWidth\tThickness\tQty\n'+cutText;
+
+  // hardware
+  const hw=[['Drawer slides (pairs)',q+' ('+BL+' mm)'],['Box corner screws (about 2 per corner)',8*q],['Wood glue','1 small bottle']];
+  if(bot==='under')hw.push(['Screws for the bottom (about 12 per drawer)',12*q]);
+  if(face){hw.push(['Front fixing screws (4 per drawer, from inside)',4*q]);hw.push(['Handles or pulls',q*(fw>700?2:1)]);hw.push(['Front edge banding',(q*2*(fw+fh)/1000).toFixed(1)+' m'])}
+  $('hw').innerHTML='<table>'+hw.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>';
+
+  // checks
+  const c=[];
+  c.push([true,`Drawer box ${f1(BW)} wide × ${f1(BL)} deep × ${f1(BH)} high, using ${BL} mm slides. Rear gap ${f1(D-BL)} mm.`]);
+  c.push([D-BL>=10,`Rear clearance ${f1(D-BL)} mm${D-BL>=10?'':' (tight, pick a shorter slide)'}`]);
+  const iw=BW-2*t,il=BL-2*t,a=Math.min(iw,il),pr2=kg*G/(iw*il),E=6000,I=bt**3/12,dfl=5*pr2*a**4/(384*E*I),lim=a/200;
+  c.push([dfl<=lim,`Bottom sag about ${dfl.toFixed(2)} mm over a ${Math.round(a)} mm span (limit ${lim.toFixed(1)} mm)${dfl<=lim?'':'. Use thicker plywood or add a center support'}`]);
+  c.push([true,`Load ${kg} kg per drawer: choose slides rated at least ${Math.ceil(kg*1.5)} kg.`]);
+  if(BW>600&&t<15)c.push([false,'Wide drawer with thin sides. Use 15 mm plywood or more to prevent racking.']);
+  if(BH<70)c.push([false,'Shallow box. Handle with care, the corner joints have little glue area.']);
+  if(bot==='groove'){
+    const ok=g<=t/2&&gh+bt+6<=BH;
+    c.push([ok,ok?`Groove ${g} mm deep, ${f1(bt+.3)} mm wide, ${gh} mm from the bottom edge`:'Groove is too deep for the wall thickness (keep it at half the wall thickness or less) or too high for the box']);
+  }
+  if(badAll.length)c.push([false,'Some parts do not fit on the selected sheet size.']);
+  if(face)c.push([true,`Front panel ${f1(fw)} × ${f1(fh)} mm, ${ft} mm thick, ${fm==='over'?'overlay':'inset'}.`]);
+  $('chk').innerHTML=c.map(x=>`<div class="note ${x[0]?'':'w'}">${x[0]?'✓':'⚠'} ${x[1]}</div>`).join('');
+
+  draw(BW,BH,BL,t,bot,bt,face,fw,fh,ft);
+  build(BW,BH,BL,t,bt,cons,bot,g,gh,face,fw,fh,ft);render3d();
+}
+
+function draw(BW,BH,BL,t,bot,bt,face,fw,fh,ft){
+  const x0=24,y0=16,W=420,s1=Math.min(W/BW,170/BL),pw=BW*s1,ph=BL*s1,tt=Math.max(3,t*s1);
+  let o=`<text x="${x0}" y="10" font-size="10" fill="var(--mu)">Top view (front at the bottom)</text>`;
+  o+=`<rect x="${x0}" y="${y0}" width="${pw}" height="${ph}" fill="var(--bg)" stroke="var(--pr)" stroke-width="1"/>`;
+  o+=`<rect x="${x0}" y="${y0}" width="${tt}" height="${ph}" fill="var(--pr)"/><rect x="${x0+pw-tt}" y="${y0}" width="${tt}" height="${ph}" fill="var(--pr)"/>`;
+  o+=`<rect x="${x0+tt}" y="${y0}" width="${pw-2*tt}" height="${tt}" fill="var(--pr)" opacity=".75"/>${face?`<rect x="${x0+pw/2-fw*s1/2}" y="${y0+ph}" width="${fw*s1}" height="${Math.max(3,ft*s1)}" fill="var(--ac)"/>`:`<rect x="${x0+tt}" y="${y0+ph-tt}" width="${pw-2*tt}" height="${tt}" fill="var(--pr)" opacity=".75"/>`}`;
+  o+=`<text x="${x0+pw/2}" y="${y0+ph+14}" font-size="11" text-anchor="middle" fill="var(--tx)">${f1(BW)} mm</text>`;
+  o+=`<text x="${x0+pw+8}" y="${y0+ph/2}" font-size="11" fill="var(--tx)">${f1(BL)} mm</text>`;
+  const fy=y0+ph+44,s2=Math.min(W/Math.max(BW,fw),130/Math.max(BH,fh)),bw2=BW*s2,bh2=BH*s2,fw2=fw*s2,fh2=fh*s2,ox=x0+(Math.max(BW,fw)*s2-bw2)/2;
+  o+=`<text x="${x0}" y="${fy-6}" font-size="10" fill="var(--mu)">Front view${face?' (dashed = front panel)':''}</text>`;
+  o+=`<rect x="${ox}" y="${fy}" width="${bw2}" height="${bh2}" fill="var(--bg)" stroke="var(--pr)"/>`;
+  if(face)o+=`<rect x="${x0+(Math.max(BW,fw)*s2-fw2)/2}" y="${fy+(bh2-fh2)/2}" width="${fw2}" height="${fh2}" fill="none" stroke="var(--ac)" stroke-dasharray="5 3" stroke-width="1.4"/>`;
+  o+=`<text x="${ox+bw2/2}" y="${fy+bh2/2+4}" font-size="11" text-anchor="middle" fill="var(--tx)">${f1(BW)} × ${f1(BH)}</text>`;
+  if(face)o+=`<text x="${x0+Math.max(BW,fw)*s2+8}" y="${fy+bh2/2}" font-size="11" fill="var(--ac)">front ${f1(fw)} × ${f1(fh)}</text>`;
+  $('svg').setAttribute('viewBox',`0 0 520 ${fy+Math.max(bh2,fh2)+14}`);$('svg').innerHTML=o;
+}
+
+function build(BW,BH,BL,t,bt,cons,bot,g,gh,face,fw,fh,ft){
+  const ex=$('ex').checked,e=ex?Math.max(30,BW*.1):0;
+  const sH=bot==='under'?BH-bt:BH,y0=bot==='under'?bt:0,A=cons==='A';
+  const sz=[0,BL],fx=[t,BW-2*t];
+  M=[];
+  M.push({x:-e,y:y0,z:sz[0],w:t,h:sH,d:sz[1],c:RGB.Side,a:1});
+  M.push({x:BW-t+e,y:y0,z:sz[0],w:t,h:sH,d:sz[1],c:RGB.Side,a:1});
+  
+  M.push({x:fx[0],y:y0,z:BL-t+e,w:fx[1],h:sH,d:t,c:RGB.Back,a:1});
+  if(!face)M.push({x:fx[0],y:y0,z:-e,w:fx[1],h:sH,d:t,c:RGB.Front,a:1});
+  if(bot==='groove')M.push({x:t-g,y:gh-e,z:face?0:t-g,w:BW-2*t+2*g,h:bt,d:face?BL-t+g:BL-2*t+2*g,c:RGB.Bottom,a:.9});
+  else M.push({x:0,y:-e,z:0,w:BW,h:bt,d:BL,c:RGB.Bottom,a:.9});
+  let fz=0;
+  if(face){fz=-ft-3*(ex?e:0)/1.5-(ex?0:0);M.push({x:(BW-fw)/2,y:(BH-fh)/2,z:-ft-(ex?e*2:0),w:fw,h:fh,d:ft,c:RGB.Front,a:.92})}
+  const wmax=Math.max(BW,fw),hmax=Math.max(BH,fh);
+  mdl={cx:BW/2,cy:BH/2,cz:(BL-(face?ft:0))/2,dg:Math.hypot(wmax+2*e,hmax,BL+ft+3*e)};
+}
+const FACES=[{n:[-1,0,0],v:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]},{n:[1,0,0],v:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]},{n:[0,-1,0],v:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]},{n:[0,1,0],v:[[0,1,0],[0,1,1],[1,1,1],[1,1,0]]},{n:[0,0,-1],v:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]]},{n:[0,0,1],v:[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]}];
+function render3d(){
+  const cv=$('cv');if(!M.length)return;
+  const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+  cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const {cx,cy,cz,dg}=mdl,sc=Math.min(w,h)/dg*1.5*zm,cam=dg*3;
+  const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
+  const rot=(x,y,z)=>{const x1=x*ca+z*sa,z1=-x*sa+z*ca;return[x1,y*cp-z1*sp,y*sp+z1*cp]};
+  const lt=[-.3,.7,.65],ln=Math.hypot(...lt),faces=[];
+  for(const b of M)for(const f of FACES){
+    const nr=rot(...f.n);if(nr[2]<=0)continue;
+    const pts=f.v.map(v=>{const r=rot(b.x+v[0]*b.w-cx,b.y+v[1]*b.h-cy,b.z+v[2]*b.d-cz),s=sc*cam/(cam-r[2]);return[w/2+r[0]*s,h/2-r[1]*s,r[2]]});
+    const lum=.45+.55*Math.max(0,(nr[0]*lt[0]+nr[1]*lt[1]+nr[2]*lt[2])/ln);
+    faces.push({pts,z:pts.reduce((a,p)=>a+p[2],0)/4,col:`rgba(${b.c.map(v=>Math.round(v*lum)).join(',')},${b.a})`});
+  }
+  faces.sort((a,b)=>a.z-b.z);g.lineWidth=.6;g.strokeStyle='rgba(0,0,0,.35)';
+  for(const f of faces){g.beginPath();f.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=f.col;g.fill();g.stroke()}
+}
+(()=>{
+  const cv=$('cv'),ptr=new Map();let pd=0;
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);pd=0});
+  cv.addEventListener('pointermove',e=>{
+    if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId);
+    if(ptr.size===1){yaw+=(e.clientX-o[0])*.01;pit=Math.max(-.2,Math.min(1.4,pit+(e.clientY-o[1])*.01))}
+    ptr.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zm=Math.max(.4,Math.min(4,zm*d/pd));pd=d}
+    render3d();
+  });
+  const up=e=>{ptr.delete(e.pointerId);pd=0};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();zm=Math.max(.4,Math.min(4,zm*(e.deltaY<0?1.1:.9)));render3d()},{passive:false});
+  window.addEventListener('resize',render3d);
+})();
+
+$('st').addEventListener('change',()=>{
+  const p={side:[12.7,20],under:[21,25],wood:[2,6]}[$('st').value];
+  if(p){$('sc').value=p[0];$('vg').value=p[1]}
+  calc();
+});
+$('fm').addEventListener('change',()=>{$('ov').value=$('fm').value==='over'?12:3;calc()});
+['sc','vg'].forEach(id=>$(id).addEventListener('input',()=>{$('st').value='custom'}));
+['w','h','d','q','ld','sl','t','bo','gd','gh','fc','fm','ov','ss','md','kf','pr','rt','ex','sc','vg'].forEach(id=>$(id).addEventListener('input',calc));
+$('cp').addEventListener('click',()=>{
+  const s=$('cps');
+  try{navigator.clipboard.writeText(cutText).then(()=>{s.textContent='Copied';setTimeout(()=>s.textContent='',1800)},()=>{s.textContent='Copy not available here'})}
+  catch(e){s.textContent='Copy not available here'}
+});
+calc();
+</script>
+</body>
+</html>
